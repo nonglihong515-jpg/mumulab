@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI知识库 | Mumucoding | AI 设计师 & 开发者</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Mumucoding</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="about.html">关于我</a></li>
+          <li><a href="components.html">组件库</a></li>
+          <li><a href="skills.html">Skills/Tools</a></li>
+          <li><a href="products.html">产品</a></li>
+          <li><a href="blog.html">SOP文档</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        
+        
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <h1 class="page-title">AI 知识库</h1>
+    <p class="page-desc">收集和整理 AI 领域的各种实用知识和最佳实践</p>
+
+    <section class="knowledge-section">
+      <h2>生成式 AI 基础</h2>
+      <ul>
+        <li>AI 内容创作最佳实践</li>
+        <li>文本、图像、视频生成技术</li>
+        <li>Prompt Engineering 技巧</li>
+        <li>大型语言模型（LLM）原理</li>
+      </ul>
+    </section>
+
+    <section class="knowledge-section">
+      <h2>AI 开发与应用</h2>
+      <ul>
+        <li>模型微调与部署</li>
+        <li>AI 应用架构设计</li>
+        <li>API 集成与开发</li>
+        <li>AI 辅助编程技巧</li>
+      </ul>
+    </section>
+
+    <section class="knowledge-section">
+      <h2>AI 工具与资源</h2>
+      <ul>
+        <li>学习路径与课程推荐</li>
+        <li>开源 AI 资源库</li>
+        <li>模型评估与选择</li>
+        <li>AI 创作工具指南</li>
+      </ul>
+    </section>
+
+    <section class="knowledge-section">
+      <h2>近期知识更新</h2>
+      <div class="article-list">
+        <article class="article-item">
+          <h3>如何使用 Claude 3 Opus 提升创意工作流程</h3>
+          <p>探索 Claude 3 Opus 的高级功能，从文案创作到代码优化，全面提升创意工作效率。</p>
+          <div class="meta">生成式AI · 2023年6月15日 · 即将推出</div>
+        </article>
+        <article class="article-item">
+          <h3>AI 辅助编程：从初学者到专家的实用技巧</h3>
+          <p>全面介绍如何利用 AI 工具加速编程开发，包括代码生成、调试和优化最佳实践。</p>
+          <div class="meta">AI开发 · 2023年6月10日 · 即将推出</div>
+        </article>
+        <article class="article-item">
+          <h3>Prompt 工程师指南：如何设计高效的提示词</h3>
+          <p>深入解析提示词工程的原理和技巧，掌握与 AI 高效沟通的方法和结构化提示模板。</p>
+          <div class="meta">Prompt Engineering · 2023年6月5日 · 即将推出</div>
+        </article>
+      </div>
+    </section>
+
+    <div class="subscribe-box">
+      <h3>订阅 AI 知识更新</h3>
+      <p style="margin:0 0 0.75rem; color: var(--text-muted); font-size: 0.9rem;">输入您的邮箱，获取最新 AI 知识和实践案例的更新通知</p>
+      <input type="email" placeholder="your@email.com" />
+      <button type="button">订阅</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© Mumucoding</p>
+  </footer>
+
+  <script>
+    (function() {
+      const themeKey = 'wincyfu-theme';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      function getTheme() { return localStorage.getItem(themeKey) || (prefersDark ? 'dark' : 'light'); }
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : '');
+        localStorage.setItem(themeKey, theme);
+      }
+      setTheme(getTheme());
+    })();
+  </script>
+</body>
+</html>

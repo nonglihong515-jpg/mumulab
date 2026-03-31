@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mumucoding | AI 设计师 & 开发者</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="home-colorbends">
+  <div id="colorBendsBg" class="color-bends-container" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Mumucoding</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="about.html">关于我</a></li>
+          <li><a href="components.html">组件库</a></li>
+          <li><a href="skills.html">Skills/Tools</a></li>
+          <li><a href="products.html">产品</a></li>
+          <li><a href="blog.html">SOP文档</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        
+        
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1>I'm Mumu</h1>
+      <p class="sub">Designer｜ Prompt Engineer ｜ Vibe Coder</p>
+      <a href="about.html" class="cta">关于我</a>
+      <div class="contact-links" aria-label="社交联系方式">
+        <div class="wechat-popover-wrap wechat-popover-wrap--wechat">
+          <button class="contact-link contact-link--btn" type="button" title="微信">微信</button>
+          <div class="wechat-popover" role="tooltip">
+            <div class="wechat-popover__label">微信号</div>
+            <div class="wechat-popover__value" id="wechatIdText">Pingguoshule0</div>
+            <button class="wechat-popover__copy" id="copyWechatBtn" type="button">复制微信号</button>
+          </div>
+        </div>
+        <a class="contact-link" href="https://www.xiaohongshu.com/user/profile/5b830b19de681400019a0b3a" target="_blank" rel="noopener noreferrer" title="小红书">小红书</a>
+        <a class="contact-link" href="https://www.douyin.com/user/MS4wLjABAAAA0OAjfSgb5NglO9fahW6dojo3NOjUykcHQFZSpnKmdFHCQ7EAA4oSGmcrW7dFe4YH?from_tab_name=main" target="_blank" rel="noopener noreferrer" title="抖音">抖音</a>
+        <div class="wechat-popover-wrap wechat-popover-wrap--email">
+          <button class="contact-link contact-link--btn" type="button" title="邮箱">邮箱</button>
+          <div class="wechat-popover" role="tooltip">
+            <div class="wechat-popover__label">邮箱</div>
+            <div class="wechat-popover__value" id="emailText">809782209@qq.com</div>
+            <button class="wechat-popover__copy" id="copyEmailBtn" type="button">复制邮箱</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="contact" style="margin-top:4rem;">
+      <p class="page-desc">欢迎通过邮件或社交媒体与我交流合作。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© Mumucoding</p>
+  </footer>
+  <script>
+    (function() {
+      const themeKey = 'wincyfu-theme';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      function getTheme() {
+        return localStorage.getItem(themeKey) || (prefersDark ? 'dark' : 'light');
+      }
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : '');
+        localStorage.setItem(themeKey, theme);
+      }
+
+      setTheme(getTheme());
+    })();
+  </script>
+  <script>
+    (function() {
+      function bindPopover(wrapSelector, valueSelector, copyBtnSelector, defaultCopyText) {
+        var wrap = document.querySelector(wrapSelector);
+        var trigger = wrap ? wrap.querySelector(".contact-link--btn") : null;
+        var popover = wrap ? wrap.querySelector(".wechat-popover") : null;
+        var copyBtn = document.querySelector(copyBtnSelector);
+        var valueText = document.querySelector(valueSelector);
+        if (!copyBtn || !valueText || !wrap || !trigger || !popover) return;
+
+        function openPopover() {
+          wrap.classList.add("is-open");
+        }
+
+        function closePopover() {
+          wrap.classList.remove("is-open");
+        }
+
+        function keepPopoverInViewport() {
+          var rect = popover.getBoundingClientRect();
+          var rightOverflow = rect.right - (window.innerWidth - 12);
+          if (rightOverflow > 0) {
+            popover.style.left = "auto";
+            popover.style.right = "0";
+          } else {
+            popover.style.left = "0";
+            popover.style.right = "auto";
+          }
+        }
+
+        trigger.addEventListener("mouseenter", function() {
+          openPopover();
+          keepPopoverInViewport();
+        });
+        trigger.addEventListener("focus", function() {
+          openPopover();
+          keepPopoverInViewport();
+        });
+
+        wrap.addEventListener("mouseleave", function() {
+          closePopover();
+        });
+
+        document.addEventListener("click", function(e) {
+          if (!wrap.contains(e.target)) {
+            closePopover();
+          }
+        });
+
+        window.addEventListener("resize", keepPopoverInViewport);
+
+        copyBtn.addEventListener("click", function() {
+          var value = (valueText.textContent || "").trim();
+          if (!value) return;
+          navigator.clipboard && navigator.clipboard.writeText(value);
+          copyBtn.textContent = "已复制";
+          setTimeout(function() {
+            copyBtn.textContent = defaultCopyText;
+          }, 1400);
+        });
+      }
+
+      bindPopover(".wechat-popover-wrap--wechat", "#wechatIdText", "#copyWechatBtn", "复制微信号");
+      bindPopover(".wechat-popover-wrap--email", "#emailText", "#copyEmailBtn", "复制邮箱");
+    })();
+  </script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (function() {
+      if (typeof THREE === "undefined") return;
+      var MAX_COLORS = 8;
+      var frag = "\n#define MAX_COLORS " + MAX_COLORS + "\nuniform vec2 uCanvas;\nuniform float uTime;\nuniform float uSpeed;\nuniform vec2 uRot;\nuniform int uColorCount;\nuniform vec3 uColors[MAX_COLORS];\nuniform int uTransparent;\nuniform float uScale;\nuniform float uFrequency;\nuniform float uWarpStrength;\nuniform vec2 uPointer;\nuniform float uMouseInfluence;\nuniform float uParallax;\nuniform float uNoise;\nvarying vec2 vUv;\n\nvoid main() {\n  float t = uTime * uSpeed;\n  vec2 p = vUv * 2.0 - 1.0;\n  p += uPointer * uParallax * 0.1;\n  vec2 rp = vec2(p.x * uRot.x - p.y * uRot.y, p.x * uRot.y + p.y * uRot.x);\n  vec2 q = vec2(rp.x * (uCanvas.x / uCanvas.y), rp.y);\n  q /= max(uScale, 0.0001);\n  q /= 0.5 + 0.2 * dot(q, q);\n  q += 0.2 * cos(t) - 7.56;\n  vec2 toward = (uPointer - rp);\n  q += toward * uMouseInfluence * 0.2;\n\n  vec3 col = vec3(0.0);\n  float a = 1.0;\n\n  if (uColorCount > 0) {\n    vec2 s = q;\n    vec3 sumCol = vec3(0.0);\n    float cover = 0.0;\n    for (int i = 0; i < MAX_COLORS; ++i) {\n      if (i >= uColorCount) break;\n      s -= 0.01;\n      vec2 r = sin(1.5 * (s.yx * uFrequency) + 2.0 * cos(s * uFrequency));\n      float m0 = length(r + sin(5.0 * r.y * uFrequency - 3.0 * t + float(i)) / 4.0);\n      float kBelow = clamp(uWarpStrength, 0.0, 1.0);\n      float kMix = pow(kBelow, 0.3);\n      float gain = 1.0 + max(uWarpStrength - 1.0, 0.0);\n      vec2 disp = (r - s) * kBelow;\n      vec2 warped = s + disp * gain;\n      float m1 = length(warped + sin(5.0 * warped.y * uFrequency - 3.0 * t + float(i)) / 4.0);\n      float m = mix(m0, m1, kMix);\n      float w = 1.0 - exp(-6.0 / exp(6.0 * m));\n      sumCol += uColors[i] * w;\n      cover = max(cover, w);\n    }\n    col = clamp(sumCol, 0.0, 1.0);\n    a = uTransparent > 0 ? cover : 1.0;\n  } else {\n    vec2 s = q;\n    for (int k = 0; k < 3; ++k) {\n      s -= 0.01;\n      vec2 r = sin(1.5 * (s.yx * uFrequency) + 2.0 * cos(s * uFrequency));\n      float m0 = length(r + sin(5.0 * r.y * uFrequency - 3.0 * t + float(k)) / 4.0);\n      float kBelow = clamp(uWarpStrength, 0.0, 1.0);\n      float kMix = pow(kBelow, 0.3);\n      float gain = 1.0 + max(uWarpStrength - 1.0, 0.0);\n      vec2 disp = (r - s) * kBelow;\n      vec2 warped = s + disp * gain;\n      float m1 = length(warped + sin(5.0 * warped.y * uFrequency - 3.0 * t + float(k)) / 4.0);\n      float m = mix(m0, m1, kMix);\n      col[k] = 1.0 - exp(-6.0 / exp(6.0 * m));\n    }\n    a = uTransparent > 0 ? max(max(col.r, col.g), col.b) : 1.0;\n  }\n\n  if (uNoise > 0.0001) {\n    float n = fract(sin(dot(gl_FragCoord.xy + vec2(uTime), vec2(12.9898, 78.233))) * 43758.5453123);\n    col += (n - 0.5) * uNoise;\n    col = clamp(col, 0.0, 1.0);\n  }\n\n  vec3 rgb = (uTransparent > 0) ? col * a : col;\n  gl_FragColor = vec4(rgb, a);\n}\n";
+      var vert = "\nvarying vec2 vUv;\nvoid main() {\n  vUv = uv;\n  gl_Position = vec4(position, 1.0);\n}\n";
+
+      var bg = document.getElementById("colorBendsBg");
+      if (!bg) return;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      var geometry = new THREE.PlaneGeometry(2, 2);
+
+      var uniforms = {
+        uCanvas: { value: new THREE.Vector2(1, 1) },
+        uTime: { value: 0 },
+        uSpeed: { value: 0.2 },
+        uRot: { value: new THREE.Vector2(1, 0) },
+        uColorCount: { value: 4 },
+        uColors: { value: Array.from({ length: MAX_COLORS }, function() { return new THREE.Vector3(0, 0, 0); }) },
+        uTransparent: { value: 0 },
+        uScale: { value: 0.92 },
+        uFrequency: { value: 0.95 },
+        uWarpStrength: { value: 1.1 },
+        uPointer: { value: new THREE.Vector2(0, 0) },
+        uMouseInfluence: { value: 2.1 },
+        uParallax: { value: 1.05 },
+        uNoise: { value: 0.08 }
+      };
+
+      function setHex(vec, hex) {
+        var h = hex.replace("#", "");
+        var r = parseInt(h.slice(0, 2), 16) / 255;
+        var g = parseInt(h.slice(2, 4), 16) / 255;
+        var b = parseInt(h.slice(4, 6), 16) / 255;
+        vec.set(r, g, b);
+      }
+
+      setHex(uniforms.uColors.value[0], "#0F172A");
+      setHex(uniforms.uColors.value[1], "#312E81");
+      setHex(uniforms.uColors.value[2], "#7C3AED");
+      setHex(uniforms.uColors.value[3], "#1D4ED8");
+
+      var material = new THREE.ShaderMaterial({
+        vertexShader: vert,
+        fragmentShader: frag,
+        uniforms: uniforms,
+        premultipliedAlpha: true,
+        transparent: false
+      });
+
+      var mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+
+      var renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        powerPreference: "high-performance",
+        alpha: false
+      });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 1);
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
+      renderer.domElement.style.display = "block";
+      bg.appendChild(renderer.domElement);
+
+      function handleResize() {
+        var w = bg.clientWidth || 1;
+        var h = bg.clientHeight || 1;
+        renderer.setSize(w, h, false);
+        uniforms.uCanvas.value.set(w, h);
+      }
+      handleResize();
+
+      var ro = "ResizeObserver" in window ? new ResizeObserver(handleResize) : null;
+      if (ro) ro.observe(bg);
+      window.addEventListener("resize", handleResize);
+
+      var rotation = 32;
+      var autoRotate = 1.2;
+      var basePointer = new THREE.Vector2(0.46, 0.2);
+      var pointerTarget = new THREE.Vector2(0, 0);
+      var pointerCurrent = new THREE.Vector2(0, 0);
+      var pointerSmooth = 14;
+      var driftPointer = new THREE.Vector2(0, 0);
+      var finalPointer = new THREE.Vector2(0, 0);
+      var clock = new THREE.Clock();
+      var raf = 0;
+
+      function loop() {
+        var dt = clock.getDelta();
+        var elapsed = clock.elapsedTime;
+        uniforms.uTime.value = elapsed;
+
+        var deg = (rotation % 360) + autoRotate * elapsed;
+        var rad = (deg * Math.PI) / 180;
+        uniforms.uRot.value.set(Math.cos(rad), Math.sin(rad));
+
+        var amt = Math.min(1, dt * pointerSmooth);
+        pointerCurrent.lerp(pointerTarget, amt);
+        driftPointer.set(
+          Math.sin(elapsed * 0.22) * 0.05,
+          Math.cos(elapsed * 0.17) * 0.04
+        );
+        finalPointer.copy(basePointer).add(driftPointer).addScaledVector(pointerCurrent, 0.55);
+        finalPointer.x = Math.max(-1, Math.min(1, finalPointer.x));
+        finalPointer.y = Math.max(-1, Math.min(1, finalPointer.y));
+        uniforms.uPointer.value.copy(finalPointer);
+
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(loop);
+      }
+      raf = requestAnimationFrame(loop);
+
+      function handlePointerMove(e) {
+        var vw = window.innerWidth || 1;
+        var vh = window.innerHeight || 1;
+        var x = (e.clientX / vw) * 2 - 1;
+        var y = -((e.clientY / vh) * 2 - 1);
+        pointerTarget.set(x, y);
+      }
+      function resetPointer() {
+        pointerTarget.set(0, 0);
+      }
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      window.addEventListener("pointerleave", resetPointer);
+
+      window.addEventListener("beforeunload", function() {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerleave", resetPointer);
+        if (ro) ro.disconnect();
+        window.removeEventListener("resize", handleResize);
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+      });
+    })();
+  </script>
+</body>
+</html>

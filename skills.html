@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skills/Tools | Mumucoding | AI 设计师 & 开发者</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="about-page about-moranta">
+  <div id="aboutParticlesBg" aria-hidden="true"></div>
+  <div id="aboutFxLayer" aria-hidden="true">
+    <div id="aboutHeroColorBends"></div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Mumucoding</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="about.html">关于我</a></li>
+          <li><a href="components.html">组件库</a></li>
+          <li><a href="skills.html">Skills/Tools</a></li>
+          <li><a href="products.html">产品</a></li>
+          <li><a href="blog.html">SOP文档</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        
+        
+      </div>
+    </div>
+  </header>
+
+  <main class="main skills-catalog-main">
+    <section class="skills-catalog-hero">
+      <h1 class="page-title">Skills / Tools 溯源面板</h1>
+      <p class="page-desc">按技能种类分层展示，点击按钮可一键查看对应 SKILL 文件。</p>
+    </section>
+
+    <section class="skills-layer">
+      <div class="skills-layer-head">
+        <p>需求与产品</p>
+      </div>
+      <div class="skills-layer-grid">
+        <article class="skills-glass-card">
+          <h2>PRD文档skill</h2>
+          <a class="trace-btn" href="../../skills/PRD文档skill/SKILL.md" target="_blank" rel="noopener noreferrer">一键溯源</a>
+        </article>
+        <article class="skills-glass-card">
+          <h2>ai产品拆解skill</h2>
+          <a class="trace-btn" href="../../skills/ai产品拆解skill/SKILL.md" target="_blank" rel="noopener noreferrer">一键溯源</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="skills-layer">
+      <div class="skills-layer-head">
+        <p>内容与表达</p>
+      </div>
+      <div class="skills-layer-grid">
+        <article class="skills-glass-card">
+          <h2>口播稿skill</h2>
+          <a class="trace-btn" href="../../skills/口播稿skill/SKILL.md" target="_blank" rel="noopener noreferrer">一键溯源</a>
+        </article>
+        <article class="skills-glass-card">
+          <h2>木木的写作口吻skill</h2>
+          <a class="trace-btn" href="../../skills/木木的写作口吻skill/SKILL.md" target="_blank" rel="noopener noreferrer">一键溯源</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="skills-layer">
+      <div class="skills-layer-head">
+        <p>学术优化</p>
+      </div>
+      <div class="skills-layer-grid">
+        <article class="skills-glass-card">
+          <h2>论文降重-改写skill</h2>
+          <a class="trace-btn" href="../../skills/论文降重-改写skill/SKILL.md" target="_blank" rel="noopener noreferrer">一键溯源</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="skills-layer">
+      <div class="skills-layer-head">
+        <p>元能力</p>
+      </div>
+      <div class="skills-layer-grid">
+        <article class="skills-glass-card">
+          <h2>可以生成的skills的skill</h2>
+          <a class="trace-btn" href="../../skills/可以生成的skills的skill/SKILL.md" target="_blank" rel="noopener noreferrer">一键溯源</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© Mumucoding</p>
+  </footer>
+
+  <script>
+    (function() {
+      const themeKey = 'wincyfu-theme';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      function getTheme() { return localStorage.getItem(themeKey) || (prefersDark ? 'dark' : 'light'); }
+      function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : '');
+        localStorage.setItem(themeKey, theme);
+      }
+      setTheme(getTheme());
+    })();
+  </script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (async function() {
+      if (typeof THREE === "undefined") return;
+      try {
+        var response = await fetch("products.html", { cache: "no-store" });
+        var html = await response.text();
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var scripts = Array.from(doc.querySelectorAll("script"));
+        var effectScripts = scripts.slice(-2).map(function(script) { return script.textContent || ""; });
+        effectScripts.forEach(function(code) {
+          if (!code.trim()) return;
+          (0, eval)(code);
+        });
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
