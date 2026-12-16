@@ -1,0 +1,7 @@
+**
+!server.mjs
+!render.mjs
+!public/
+!public/index.html
+!drizzle/
+!drizzle/0000_render_quota.sql

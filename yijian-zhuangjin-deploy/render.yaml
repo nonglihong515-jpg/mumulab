@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: yijian-zhuangjin
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    buildCommand: node --check server.mjs && node --check render.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SQLITE_PATH
+        value: /tmp/zhuangjin/quota.sqlite
+      - key: IMAGE_API_KEY
+        sync: false
+      - key: IMAGE_BASE_URL
+        sync: false
+      - key: IMAGE_MODEL
+        sync: false
+      - key: IMAGE_TIMEOUT
+        value: "180"
+      - key: RENDER_CONCURRENT
+        value: "2"
