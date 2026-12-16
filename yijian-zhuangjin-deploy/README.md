@@ -25,7 +25,8 @@ npm start
 | PORT、HOST | 云平台注入的端口优先，默认 8080。Dockerfile 使用 7860，直接运行 Node 默认 8080。 |
 | SQLITE_PATH | 持久文件路径。容器默认 /data/quota.sqlite，本地默认 ./data/quota.sqlite。 |
 | IMAGE_API_KEY、IMAGE_BASE_URL、IMAGE_MODEL、IMAGE_TIMEOUT | 只在平台的运行时密钥设置中填写。服务地址须使用 HTTPS，不带认证信息和查询参数。超时单位为秒，默认 180，最多 300。 |
-| RENDER_VISITOR_DAILY、RENDER_NETWORK_DAILY、RENDER_DAILY、RENDER_CONCURRENT | 默认每浏览器每天 3 次、同网络地址 60 次、全站 120 次，最多 4 个并行任务。按北京时间重置，提交到上游即占一次。 |
+| RENDER_VISITOR_DAILY、RENDER_NETWORK_DAILY、RENDER_DAILY、RENDER_CONCURRENT | 每浏览器每天最多 10 次、同网络地址 60 次、全站 120 次，默认最多 4 个并行任务。按北京时间零点重置，提交到上游即占一次。 |
+| QUOTA_URL、QUOTA_SECRET | 生产站使用独立的持久计数服务和专用签名密钥，服务端传递当日匿名访客摘要。额度服务不可用时暂停提交。两项均未设置时只使用本机 SQLite。 |
 | TRUSTED_PROXY_IPS | 只在已知反代地址、且反代会清空并覆盖客户端 X-Real-IP 时设置。多个精确 IP 用英文逗号分隔。默认使用 TCP 对端地址。 |
 
 生产环境使用 NODE_ENV=production，Dockerfile 已设置。容器通过 GET /healthz 检查进程和数据库可用性。GET /api/render/status 返回的 configured 只表示有服务端配置，不核实上游账户、余额或网络连通性。

@@ -39,7 +39,7 @@ function sceneConfig(env) {
       key: env.IMAGE_API_KEY.trim(),
       model: env.IMAGE_MODEL.trim(),
       timeout: Math.max(10, renderNumber(env.IMAGE_TIMEOUT, 180, 300)),
-      personal: renderNumber(env.RENDER_VISITOR_DAILY, 3, 100),
+      personal: renderNumber(env.RENDER_VISITOR_DAILY, 10, 10),
       daily: renderNumber(env.RENDER_DAILY, 120, 5000),
       network: renderNumber(env.RENDER_NETWORK_DAILY, 60, 5000),
       active: renderNumber(env.RENDER_CONCURRENT, 4, 30),
@@ -139,6 +139,38 @@ async function sceneIdentity(config, visitor, address) {
     return [...new Uint8Array(bytes).slice(0,16)].map(v => v.toString(16).padStart(2,'0')).join('');
   }
   return Promise.all([label('visitor',visitor), address ? label('network',address) : '']);
+}
+
+// Check the same visitor's daily allowance across restarts without sending
+// the counter service a raw browser ID, photos, prompts or API credentials.
+async function durableLimit(env, visitor, op) {
+  if (!env.QUOTA_URL && !env.QUOTA_SECRET) return null;
+  try {
+    const endpoint=new URL(env.QUOTA_URL);
+    if (!env.QUOTA_SECRET || endpoint.protocol!=='https:' || endpoint.username ||
+        endpoint.password || endpoint.search || endpoint.hash) throw Error();
+    const enc=new TextEncoder();
+    const key=await crypto.subtle.importKey('raw',enc.encode(env.QUOTA_SECRET),
+        {name:'HMAC',hash:'SHA-256'},false,['sign']);
+    async function sign(text) {
+      const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(text)));
+      return Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+    }
+    const ts=Math.floor(Date.now()/1000), day=Math.floor((ts+28800)/86400);
+    const who=await sign('daily-visitor/'+day+'/'+visitor);
+    const body=JSON.stringify({who,op,ts,nonce:crypto.randomUUID()});
+    const response=await fetch(endpoint.href,{method:'POST',redirect:'error',body,
+      headers:{'Content-Type':'application/json','X-Usage-Signature':await sign(body)},
+      signal:AbortSignal.timeout(8500)});
+    if (!response.ok) throw Error();
+    const counter=await readSceneJSON(response,1024);
+    if (counter.ok!==true || counter.limit!==10 || counter.day!==day ||
+        typeof counter.allowed!=='boolean') throw Error();
+    if (!counter.allowed) return sceneError(429,'DAILY_LIMIT','今天的 10 次免费生成已用完，北京时间零点恢复。');
+    return null;
+  } catch {
+    return sceneError(503,'QUOTA_UNAVAILABLE','暂时无法核对今日次数，请稍后再试。');
+  }
 }
 
 async function reserveScene(db, config, request, visitor, id) {
@@ -260,12 +292,20 @@ export async function render(request, env) {
       if (error instanceof RangeError) return sceneError(413, 'TOO_LARGE', '图片过大，请换用较小的参考图。');
     }
     if (!payload) return sceneError(400, 'INVALID_INPUT', '请检查参考图和纹样，并选择有效材质。');
-    if (route === '/api/render/prepare') return sceneReply({ok:true, configured:true});
+    if (route === '/api/render/prepare') {
+      const rejected=await durableLimit(env,visitor,'check');
+      return rejected || sceneReply({ok:true, configured:true});
+    }
     const id = crypto.randomUUID();
     const deferred = request.headers.get('Prefer') === 'respond-async' && env.jobs;
     if (deferred && deferred.size >= 8) return sceneError(429,'BUSY','当前排队人数较多，请稍后再试。');
     const rejected = await reserveScene(env.DB, config, request, visitor, id);
     if (rejected) return rejected;
+    const persistentRejection=await durableLimit(env,visitor,'reserve');
+    if (persistentRejection) {
+      await env.DB.prepare('DELETE FROM render_quota WHERE id=?1').bind(id).run();
+      return persistentRejection;
+    }
     const execute = async () => {
       try { return await generateScene(config, payload, id); }
       finally {

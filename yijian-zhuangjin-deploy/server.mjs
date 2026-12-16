@@ -103,7 +103,7 @@ export function makeApp(settings={}) {
   for (const address of proxies) if (!isIP(address)) throw Error('Invalid TRUSTED_PROXY_IPS');
   const DB = quotaDatabase(settings.SQLITE_PATH || './data/quota.sqlite');
   const runtime = {DB, jobs:new Map()};
-  for (const key of ['IMAGE_API_KEY','IMAGE_BASE_URL','IMAGE_MODEL','IMAGE_TIMEOUT',
+  for (const key of ['IMAGE_API_KEY','IMAGE_BASE_URL','IMAGE_MODEL','IMAGE_TIMEOUT','QUOTA_URL','QUOTA_SECRET',
         'RENDER_DAILY','RENDER_VISITOR_DAILY','RENDER_NETWORK_DAILY','RENDER_CONCURRENT']) {
     runtime[key]=settings[key];
   }
