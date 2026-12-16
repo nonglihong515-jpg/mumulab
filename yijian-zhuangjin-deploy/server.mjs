@@ -161,16 +161,27 @@ export function makeApp(settings={}) {
         if (payload.length+chunk.length>160) return error(413,'生成记录无效。');
         payload+=chunk.toString('utf8');
       }
-      let ticket;
-      try {ticket=JSON.parse(payload)?.ticket;} catch {}
+      let ticket,received;
+      try {({ticket,received}=JSON.parse(payload));} catch {}
       const record=typeof ticket==='string' && runtime.jobs.get(ticket);
       if (!record || record.visitor!==headers.get('x-scene-visitor')) return error(404,'生成记录已过期。');
       if (!record.reply) {
         res.writeHead(202,{'Content-Type':'application/json; charset=utf-8'});
         return res.end('{"ok":true}');
       }
-      runtime.jobs.delete(ticket);
-      result=record.reply;
+      if (received===true && record.transfers) {
+        runtime.jobs.delete(ticket);
+        return res.writeHead(204).end();
+      }
+      // A mobile connection can drop during the download. Allow at most
+      // two repeat reads by the same visitor within the original expiry.
+      record.transfers=(record.transfers||0)+1;
+      if (!record.reply.ok || record.transfers>=3) {
+        runtime.jobs.delete(ticket);
+        result=record.reply;
+      } else {
+        result=record.reply.clone();
+      }
     } else {
       const init = {headers,method};
       if (method==='POST') Object.assign(init,{body:req,duplex:'half'});

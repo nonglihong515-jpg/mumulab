@@ -121,11 +121,14 @@ try{
   const ready=await request(resultPath,headers,{ticket});
   assert.equal(ready.status,200);
   assert.ok(ready.json().image_data===sample.pattern_image);
+  assert.equal((await request(resultPath,other,{ticket,received:true})).status,404);
+  assert.equal((await request(resultPath,headers,{ticket})).json().image_data===sample.pattern_image,true);
+  assert.equal((await request(resultPath,headers,{ticket,received:true})).status,204);
   assert.equal((await request(resultPath,headers,{ticket})).status,404);
   assert.equal(calls,3);
   await stop();
   await start({PUBLIC_ORIGIN:'',STUDIO_HOST:'demo-example.ms.show',SQLITE_PATH:':memory:'});
   assert.equal((await request('/api/render/status')).json().configured,true);
   assert.equal((await request('/api/render/prepare',{...headers,Origin:'https://demo-example.ms.show'},sample)).status,200);
-  console.log('Passed HTTP routes, gzip, cache, origin, SQLite, proxy trust, single-use asynchronous results, container origins.');
+  console.log('Passed HTTP routes, gzip, cache, origin, SQLite, proxy trust, asynchronous result retries and acknowledgement, container origins.');
 }finally{ if(server)await stop(); }

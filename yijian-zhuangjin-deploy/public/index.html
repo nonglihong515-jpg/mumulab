@@ -13171,6 +13171,24 @@ const processDrafts = (() => {
 (() => {
   const sceneFrame = document.getElementById('codex-visualization');
   const routes = {status:'/api/render/status',references:'/api/render/references',prepare:'/api/render/prepare',generate:'/api/render/generate'};
+  // Retrying a read is safe even if the previous transfer stopped midway.
+  async function readSceneResource(action) {
+    for (let attempt=0;attempt<3;attempt++) {
+      if (attempt) await new Promise(resolve=>setTimeout(resolve,500*attempt));
+      const abort=new AbortController();
+      const timer=setTimeout(()=>abort.abort(),13500);
+      try {
+        const response=await fetch(routes[action],{cache:action==='references'&&!attempt?'default':'no-store',signal:abort.signal});
+        if (!response.ok) {
+          if (response.status<500 && response.status!==408) break;
+          continue;
+        }
+        const result=await response.json();
+        if (result.ok===true) return result;
+      } catch {} finally {clearTimeout(timer);}
+    }
+    throw new Error('网络连接中断，请重新载入。');
+  }
   // Keep large images outside the editor's draft and undo stacks.
   let store;
   function database() {
@@ -13262,14 +13280,18 @@ const processDrafts = (() => {
         return;
       }
       if(!Object.hasOwn(routes,action))return;
-      let response=await fetch(routes[message.action],['status','references'].includes(message.action)?{cache:action==='references'?'default':'no-store'}:{
+      if (action==='status' || action==='references') {
+        reply({ok:true,result:await readSceneResource(action)});
+        return;
+      }
+      let response=await fetch(routes[action],{
         method:'POST',headers:{'Content-Type':'application/json','X-Scene-Visitor':visitorId(),'Prefer':action==='generate'?'respond-async':'return=representation'},body:JSON.stringify(message.payload),cache:'no-store'
       });
       if (action==='generate' && response.status===202) {
         const ticket = (await response.json()).ticket;
         if (!/^[a-f0-9]{48}$/.test(ticket)) throw new Error('未能确认生成进度。');
         const deadline = Date.now()+320000;
-        while (response.status===202) {
+        for (;;) {
           if (Date.now()>deadline) throw new Error('等待效果图超时，请稍后查看。');
           await new Promise(resolve=>setTimeout(resolve,2200));
           try {
@@ -13277,10 +13299,25 @@ const processDrafts = (() => {
               method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Scene-Visitor':visitorId()},
               body:JSON.stringify({ticket})
             });
-            if (response.status===202) await response.text();
+            if (response.status===202 || ([502,503,504].includes(response.status) &&
+                !response.headers.get('content-type')?.includes('application/json'))) {
+              await response.text();
+              continue;
+            }
+            if (response.status!==200) break;
+            const result=await response.json();
+            if (!result.ok || !result.image_data) throw new Error('未收到图片，请稍后重试。');
+            reply({ok:true,result});
+            // Release the short-lived retry copy after a complete transfer.
+            fetch('/api/render/result',{
+              method:'POST',cache:'no-store',keepalive:true,
+              headers:{'Content-Type':'application/json','X-Scene-Visitor':visitorId()},
+              body:JSON.stringify({ticket,received:true})
+            }).catch(()=>{});
+            return;
           } catch (e) {
             // Repeat only a read, never a billable submission.
-            if (e.name!=='TypeError') throw e;
+            if (!['TypeError','SyntaxError','AbortError'].includes(e.name)) throw e;
           }
         }
       }
